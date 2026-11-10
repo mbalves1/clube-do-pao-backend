@@ -17,6 +17,15 @@ export const swaggerSpec = swaggerJsdoc({
 				},
 			},
 			schemas: {
+				Error: {
+					type: 'object',
+					properties: {
+						error: {
+							type: 'string',
+							example: 'Padaria não encontrada',
+						},
+					},
+				},
 				User: {
 					type: 'object',
 					properties: {

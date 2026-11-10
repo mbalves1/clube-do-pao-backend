@@ -205,3 +205,9 @@ Authorization: Bearer <token do lojista>
 ### Exclui um item
 DELETE http://localhost:3333/api/items/<id do item>
 Authorization: Bearer <token do lojista>
+
+###
+### CATÁLOGO PÚBLICO — itens disponíveis (available = true) de uma padaria, sem token
+### Retorna 404 { "error": "Padaria não encontrada" } se a padaria não existir
+GET http://localhost:3333/api/bakery/<id da padaria>/items
+Content-Type: application/json

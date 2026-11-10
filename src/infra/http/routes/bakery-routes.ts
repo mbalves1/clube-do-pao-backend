@@ -85,5 +85,41 @@ export function makeBakeryRoutes(bakeryController: BakeryController) {
 			(req, res) => bakeryController.create(req, res),
 		);
 
+	/**
+	 * @swagger
+	 * /api/bakery/{id}/items:
+	 *   get:
+	 *     summary: Lista os itens disponíveis de uma padaria (catálogo público)
+	 *     description: Rota pública. Retorna apenas itens com `available = true`.
+	 *     tags:
+	 *       - Bakery
+	 *     parameters:
+	 *       - in: path
+	 *         name: id
+	 *         required: true
+	 *         schema:
+	 *           type: string
+	 *           format: uuid
+	 *         description: ID da padaria
+	 *     responses:
+	 *       200:
+	 *         description: Itens disponíveis da padaria
+	 *         content:
+	 *           application/json:
+	 *             schema:
+	 *               type: array
+	 *               items:
+	 *                 $ref: '#/components/schemas/Item'
+	 *       404:
+	 *         description: Padaria não encontrada
+	 *         content:
+	 *           application/json:
+	 *             schema:
+	 *               $ref: '#/components/schemas/Error'
+	 */
+	router
+		.route('/bakery/:id/items')
+		.get((req, res) => bakeryController.listItems(req, res));
+
 	return router;
 }

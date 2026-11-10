@@ -3,11 +3,13 @@ import { AppError } from '../../core/errors/AppError';
 import { formatBadRequest } from '../http/validators/format-validation-error';
 import { GetBakeryUseCase } from '../../core/usecases/bakery/list-bakery';
 import { CreateBakeryUseCase } from '../../core/usecases/bakery/create-bakery';
+import { ListBakeryItemsUseCase } from '../../core/usecases/item/list-bakery-items';
 
 export class BakeryController {
 	constructor(
 		private getBakeryUseCase: GetBakeryUseCase,
 		private createBakeryUseCase: CreateBakeryUseCase,
+		private listBakeryItemsUseCase: ListBakeryItemsUseCase,
 	) {}
 
 	async list(req: Request, res: Response): Promise<Response> {
@@ -28,6 +30,17 @@ export class BakeryController {
 				req.body,
 			);
 			return res.status(201).json(bakery);
+		} catch (error) {
+			return this.handleError(error, res);
+		}
+	}
+
+	async listItems(req: Request, res: Response): Promise<Response> {
+		try {
+			const items = await this.listBakeryItemsUseCase.execute(
+				String(req.params.id),
+			);
+			return res.status(200).json(items);
 		} catch (error) {
 			return this.handleError(error, res);
 		}
