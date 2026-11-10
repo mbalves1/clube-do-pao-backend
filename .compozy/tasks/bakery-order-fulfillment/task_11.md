@@ -7,7 +7,7 @@ dependencies:
   - task_06
 ---
 
-# Task 11: ListAvailableOrdersUseCase reescrito
+# Task 11: ListAvailableOrdersUseCase reescrito — pool lê Order READY
 
 ## Overview
 O pool do entregador passa a listar `Order` com `status = READY` e sem entregador, em vez de qualquer `subscription` na janela de data (ADR-004). É o gate que garante que o entregador só vê pedidos que a padaria marcou como prontos.

@@ -8,7 +8,7 @@ dependencies:
   - task_17
 ---
 
-# Task 18: Wiring — factory + registro
+# Task 18: order-controller-factory.ts + registro em routes.ts / app.ts
 
 ## Overview
 Instancia os repositórios e use cases novos e injeta no `OrdersController`. É o único lugar onde `PrismaOrdersRepository`, use cases e controller se encontram (padrão do projeto).

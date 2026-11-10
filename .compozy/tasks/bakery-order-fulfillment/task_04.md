@@ -6,7 +6,7 @@ complexity: low
 dependencies: []
 ---
 
-# Task 4: Mover resolveOwnerBakeryId para usecases/shared/
+# Task 4: Mover resolveOwnerBakeryId para usecases/shared/ e repontar Item
 
 ## Overview
 `resolveOwnerBakeryId` (hoje em `src/core/usecases/item/`) é o padrão de autorização do lojista: `supabaseUserId → User → BakeryPerson → bakeryId`. O módulo de pedidos vai reutilizá-lo em vários use cases. Mover para um local compartilhado e repontar os imports do Item, sem mudar comportamento.

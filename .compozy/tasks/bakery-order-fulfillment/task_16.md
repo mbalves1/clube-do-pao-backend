@@ -14,7 +14,7 @@ dependencies:
   - task_15
 ---
 
-# Task 16: OrdersController — handlers novos + rework
+# Task 16: OrdersController — handlers novos + rework dos existentes
 
 ## Overview
 Liga os use cases ao HTTP. Adiciona `listBakeryOrders`, `advanceByBakery` e `generate`; converte `updateOrder` em `advanceByCourier` (sem `deliveryId` na URL); troca `sseService.emit` por `emitTo` filtrado nos handlers de release/advance.

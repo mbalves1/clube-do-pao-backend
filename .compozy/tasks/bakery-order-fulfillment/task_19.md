@@ -8,7 +8,7 @@ dependencies:
   - task_18
 ---
 
-# Task 19: Documentação + verificação ponta a ponta
+# Task 19: docs/architecture.md + swagger components + verificação ponta a ponta
 
 ## Overview
 Fecha a feature: atualiza a doc de arquitetura (hoje descreve o pool lendo `subscription` e não menciona o fluxo do lojista), adiciona os components Swagger de `Order`, e roda a verificação manual do fluxo inteiro.

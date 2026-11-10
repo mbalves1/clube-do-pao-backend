@@ -7,7 +7,7 @@ dependencies:
   - task_02
 ---
 
-# Task 15: order-validator.ts — schemas de request
+# Task 15: order-validator.ts — schemas lojista / entregador / query do feed
 
 ## Overview
 Adiciona os schemas Zod que o HTTP usa para validar o body/query dos novos endpoints antes de chegar ao controller. Hoje só existe `updateOrderSchema` (enum de status completo, sem distinção de ator).

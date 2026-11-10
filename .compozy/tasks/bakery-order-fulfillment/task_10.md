@@ -10,7 +10,7 @@ dependencies:
   - task_07
 ---
 
-# Task 10: AdvanceOrderByBakeryUseCase
+# Task 10: AdvanceOrderByBakeryUseCase — PENDING→PREPARING→READY / CANCELED
 
 ## Overview
 Use case central do lojista: aceitar o pedido (`PENDING → PREPARING`), marcar pronto (`PREPARING → READY`) ou cancelar (`PENDING|PREPARING|READY → CANCELED`). Valida posse da padaria e a transição pela máquina de estados. Ao entrar em `READY`, emite SSE para os entregadores.
