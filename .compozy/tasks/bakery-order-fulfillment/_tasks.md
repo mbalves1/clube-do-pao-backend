@@ -12,7 +12,7 @@ Backbone: `Order` como fonte de verdade (ADR-001).
 | 02 | `orders.ts` entity + tipos de domínio alinhados ao enum | completed | low | — |
 | 03 | `order-status-machine.ts` — função pura de transições (ator explícito) | completed | medium | task_02 |
 | 04 | Mover `resolveOwnerBakeryId` para `usecases/shared/` e repontar Item | completed | low | — |
-| 05 | `OrdersRepository` port estendido (feed, pool, claim/release, updateStatus) | pending | low | task_02 |
+| 05 | `OrdersRepository` port estendido (feed, pool, claim/release, updateStatus) | completed | low | task_02 |
 | 06 | `PrismaOrdersRepository` — implementar o port novo (updateMany guardado) | pending | medium | task_01, task_05 |
 | 07 | SSE segmentado — `addClient` com metadados + `emitTo` | pending | medium | — |
 | 08 | `GenerateOrdersFromSubscriptionsUseCase` — cria `Order` PENDING idempotente | pending | medium | task_05, task_06 |

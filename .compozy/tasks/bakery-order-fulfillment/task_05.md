@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "OrdersRepository port estendido"
 type: backend
 complexity: low
@@ -36,8 +36,8 @@ Redefine o contrato `OrdersRepository` para suportar todo o ciclo de vida sobre 
 </requirements>
 
 ## Subtasks
-- [ ] 5.1 Reescrever a interface e os tipos auxiliares.
-- [ ] 5.2 `grep -rn "OrdersRepository\|orders-repository" src/` — mapear quem precisa mudar (repo impl task_06, use cases task_08/11–14).
+- [x] 5.1 Reescrever a interface e os tipos auxiliares.
+- [x] 5.2 `grep -rn "OrdersRepository\|orders-repository" src/` — mapear quem precisa mudar (repo impl task_06, use cases task_08/11–14).
 
 ## Implementation Details
 Ver TechSpec "ports/orders-repository.ts". `findBySubscriptionId` do port atual pode ser mantido se `AdvanceOrderByCourierUseCase` ainda precisar; avaliar na task_14 e remover se não. O objetivo é um contrato onde `Order.id` (Int) é a chave de tudo.
@@ -56,9 +56,29 @@ Ver TechSpec "ports/orders-repository.ts". `findBySubscriptionId` do port atual 
 
 ## Tests
 - Verificação manual:
-  - [ ] `npm run build` aponta como erro exatamente os pontos a migrar nas tasks seguintes (repо impl + use cases), e nada além disso.
-  - [ ] `grep` confirma que nenhum arquivo fora do escopo previsto referencia os métodos removidos.
+  - [x] `npm run build` aponta como erro exatamente os pontos a migrar nas tasks seguintes (repо impl + use cases), e nada além disso.
+  - [x] `grep` confirma que nenhum arquivo fora do escopo previsto referencia os métodos removidos.
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria
 - Interface cobre geração, feed, pool, claim/release e updateStatus, toda chaveada por `Order.id`.
+
+### Nota: já implementado pela feature seller-order-fulfillment (2026-11-10)
+`src/core/ports/orders-repository.ts` já tinha o contrato completo chaveado por `Order.id`, com outros nomes. Seguindo o precedente da task_03 (evoluir o código existente em vez de duplicar), **mantivemos os nomes atuais**. Renomear mexeria em ~9 consumidores sem ganho funcional, e o `CreateOrderData` da spec (sem `fulfillmentType`/`items`) quebraria o snapshot da cesta (ADR-002).
+
+| Spec | Port atual |
+|---|---|
+| `create(CreateOrderData)` | `createFromSubscription(GenerateOrderInput)` (inclui `fulfillmentType` + snapshot de `items`) |
+| `existsForSubscriptionOnDate` | `existsForSubscriptionAndDate` |
+| `findById` | `findByIdWithItems` |
+| `findByBakeryId(id, {status?, from?, to?})` | `listByBakery(id, BakeryOrderFilters {status?, serviceDateFrom?, serviceDateTo?})` |
+| `findAvailableForPickup` | `findAvailableForDelivery` (READY + DELIVERY + sem entregador) |
+| `claim` / `release` | iguais; o comentário diz que retornam `false` em corrida perdida |
+| `updateStatus(id, status, stamps)` | `updateStatus(id, status, OrderStatusPatch)`: timestamps + `deliveryPersonId` (o `release` precisa limpar) |
+| — | `findByDateRange` extra (GET /orders admin) |
+
+`create(order, deliveryId)`, `UpdateOrderData`, `findBySubscriptionId` e `find` já não existem (grep em `src/` sem resultado). Nenhum arquivo de código mudou.
+
+Verificação: `npm run build` exit 0, `npx tsc --noEmit` exit 0, `npm run check:architecture` OK (port sem imports de `infra/`).
+
+Follow-up (task_09/15): a spec quer `status?: OrderStatus[]` (CSV) no feed; hoje o port, o use case e o validator aceitam um status só.
