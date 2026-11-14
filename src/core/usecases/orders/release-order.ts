@@ -4,6 +4,7 @@ import { NotFoundError } from '../../errors/NotFoundError';
 import { DeliveryUserRepository } from '../../ports/delivery-user-repository';
 import { OrdersRepository } from '../../ports/orders-repository';
 import { UserRepository } from '../../ports/user-repository';
+import { assertOrderTransition } from './order-status-transitions';
 
 export type ReleasedOrder = {
 	id: number;
@@ -42,9 +43,14 @@ export class ReleaseOrderUseCase {
 			throw new ForbiddenError('Você não tem permissão para esta ação');
 		}
 
-		if (order.status !== 'ACCEPTED') {
-			throw new ConflictError('Pedido não está mais aceito');
-		}
+		// Only ACCEPTED→READY is legal for the courier. Not a race guard — the
+		// guarded `updateMany` in `release` is (ADR-004, delivery-order-assignment).
+		assertOrderTransition(
+			order.status,
+			'READY',
+			'courier',
+			order.fulfillmentType,
+		);
 
 		const released = await this.ordersRepository.release(
 			orderId,

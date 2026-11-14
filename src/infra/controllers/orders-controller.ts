@@ -88,7 +88,11 @@ export class OrdersController {
 				Number(req.params.id),
 				req.user.id,
 			);
-			sseService.emit('order-available', released);
+			sseService.emitTo(
+				(m) => m.role === 'delivery',
+				'order-available',
+				released,
+			);
 			return res.status(200).json({ message: 'Pedido liberado com sucesso' });
 		} catch (error) {
 			if (error instanceof AppError) {
