@@ -3,6 +3,7 @@ import { NotFoundError } from '../../errors/NotFoundError';
 import { DeliveryUserRepository } from '../../ports/delivery-user-repository';
 import { OrdersRepository } from '../../ports/orders-repository';
 import { UserRepository } from '../../ports/user-repository';
+import { assertOrderTransition } from './order-status-transitions';
 
 export class AcceptOrderUseCase {
 	constructor(
@@ -27,6 +28,15 @@ export class AcceptOrderUseCase {
 		if (!order) {
 			throw new NotFoundError('Pedido não encontrado');
 		}
+
+		// Rejects non-READY and PICKUP orders. Not a race guard — the
+		// guarded `updateMany` in `claim` is (ADR-004, delivery-order-assignment).
+		assertOrderTransition(
+			order.status,
+			'ACCEPTED',
+			'courier',
+			order.fulfillmentType,
+		);
 
 		const claimed = await this.ordersRepository.claim(orderId, courier.id);
 		if (!claimed) {

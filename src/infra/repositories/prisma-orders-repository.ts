@@ -128,7 +128,12 @@ export class PrismaOrdersRepository implements OrdersRepository {
 
 	async claim(id: number, deliveryPersonId: string): Promise<boolean> {
 		const { count } = await prisma.order.updateMany({
-			where: { id, status: 'READY', deliveryPersonId: null },
+			where: {
+				id,
+				status: 'READY',
+				fulfillmentType: 'DELIVERY',
+				deliveryPersonId: null,
+			},
 			data: { deliveryPersonId, status: 'ACCEPTED', acceptedAt: new Date() },
 		});
 
