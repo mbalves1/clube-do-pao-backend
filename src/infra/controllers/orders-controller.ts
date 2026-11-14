@@ -10,6 +10,7 @@ import { GenerateOrdersFromSubscriptionsUseCase } from '../../core/usecases/orde
 import { ListBakeryOrdersUseCase } from '../../core/usecases/orders/list-bakery-orders';
 import { UpdateOrderStatusBySellerUseCase } from '../../core/usecases/orders/update-order-status-by-seller';
 import { AppError } from '../../core/errors/AppError';
+import { Order } from '../../core/entities/orders';
 import { sseService } from '../sse/sse-service';
 
 export class OrdersController {
@@ -29,9 +30,7 @@ export class OrdersController {
 			const orders = await this.listOrdersUseCase.execute();
 			return res.status(200).json(orders);
 		} catch (error) {
-			return res
-				.status(400)
-				.json(formatBadRequest(error, 'Erro ao listar padarias'));
+			return this.handleError(error, res);
 		}
 	}
 
@@ -40,15 +39,7 @@ export class OrdersController {
 			const orders = await this.listAvailableOrdersUseCase.execute();
 			return res.status(200).json(orders);
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -60,15 +51,7 @@ export class OrdersController {
 			);
 			return res.status(200).json({ message: 'Pedido aceito com sucesso' });
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -85,15 +68,7 @@ export class OrdersController {
 			);
 			return res.status(200).json({ message: 'Pedido liberado com sucesso' });
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -106,29 +81,10 @@ export class OrdersController {
 				Number(req.params.orderId),
 				req.body.status,
 			);
-			sseService.emitTo(
-				(m) =>
-					m.bakeryId === order.bakeryId ||
-					m.deliveryPersonId === order.deliveryPersonId,
-				'order-status-updated',
-				{
-					orderId: order.id,
-					bakeryId: order.bakeryId,
-					deliveryPersonId: order.deliveryPersonId,
-					status: order.status,
-				},
-			);
+			this.emitOrderStatusUpdated(order);
 			return res.status(200).json(order);
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -139,15 +95,7 @@ export class OrdersController {
 			});
 			return res.status(200).json(result);
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -166,15 +114,7 @@ export class OrdersController {
 			);
 			return res.status(200).json(orders);
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
 	}
 
@@ -185,10 +125,7 @@ export class OrdersController {
 				Number(req.params.id),
 				req.body.status,
 			);
-			sseService.emit('order-status-updated', {
-				orderId: order.id,
-				status: order.status,
-			});
+			this.emitOrderStatusUpdated(order);
 			// ADR-004: READY opens a DELIVERY order to the courier pool. Emitted
 			// here, not in the use case, because core can't import infra/.
 			if (order.status === 'READY' && order.fulfillmentType === 'DELIVERY') {
@@ -200,15 +137,33 @@ export class OrdersController {
 			}
 			return res.status(200).json(order);
 		} catch (error) {
-			if (error instanceof AppError) {
-				return res.status(error.statusCode).json({
-					error: error.message,
-				});
-			}
-			console.error(error);
-			return res.status(500).json({
-				error: 'Erro interno do servidor',
-			});
+			return this.handleError(error, res);
 		}
+	}
+
+	// Scoped to the order's bakery and its assigned courier. The truthy guard
+	// keeps unassigned orders from matching clients with no deliveryPersonId.
+	private emitOrderStatusUpdated(order: Order): void {
+		sseService.emitTo(
+			(m) =>
+				m.bakeryId === order.bakeryId ||
+				(!!order.deliveryPersonId &&
+					m.deliveryPersonId === order.deliveryPersonId),
+			'order-status-updated',
+			{
+				orderId: order.id,
+				bakeryId: order.bakeryId,
+				deliveryPersonId: order.deliveryPersonId,
+				status: order.status,
+			},
+		);
+	}
+
+	private handleError(error: unknown, res: Response): Response {
+		if (error instanceof AppError) {
+			return res.status(error.statusCode).json({ error: error.message });
+		}
+		console.error(error);
+		return res.status(500).json({ error: 'Erro interno do servidor' });
 	}
 }
