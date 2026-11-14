@@ -172,6 +172,92 @@ export const swaggerSpec = swaggerJsdoc({
 						},
 					},
 				},
+				OrderStatus: {
+					type: 'string',
+					enum: [
+						'PENDING',
+						'PREPARING',
+						'READY',
+						'ACCEPTED',
+						'PICKED_UP',
+						'DELIVERED',
+						'CANCELED',
+					],
+					description:
+						'PENDING→PREPARING→READY (lojista) → ACCEPTED (claim do entregador) → PICKED_UP → DELIVERED. CANCELED pelo lojista a partir de PENDING/PREPARING/READY. Em pedidos PICKUP, READY→PICKED_UP é confirmado pelo lojista.',
+					example: 'READY',
+				},
+				FulfillmentType: {
+					type: 'string',
+					enum: ['PICKUP', 'DELIVERY'],
+					example: 'DELIVERY',
+				},
+				OrderItem: {
+					type: 'object',
+					properties: {
+						id: { type: 'integer', example: 1 },
+						orderId: { type: 'integer', example: 1 },
+						itemId: {
+							type: 'string',
+							format: 'uuid',
+							example: 'b3e2f8a0-1c2d-4e3f-9a5b-6c7d8e9f0a1b',
+						},
+						nameSnapshot: {
+							type: 'string',
+							example: 'Pão francês',
+							description: 'Nome do item no momento da geração do pedido',
+						},
+						priceCentsSnapshot: {
+							type: 'integer',
+							example: 150,
+							description: 'Preço em centavos no momento da geração do pedido',
+						},
+						quantity: { type: 'integer', example: 10 },
+					},
+				},
+				Order: {
+					type: 'object',
+					properties: {
+						id: { type: 'integer', example: 1 },
+						subscriptionId: { type: 'integer', example: 1 },
+						bakeryId: {
+							type: 'string',
+							format: 'uuid',
+							example: 'e0758e45-fd77-4dfc-86ad-dab31b7932ed',
+						},
+						deliveryPersonId: {
+							type: 'string',
+							format: 'uuid',
+							nullable: true,
+							description: 'Entregador que reivindicou o pedido (null se não reivindicado)',
+						},
+						serviceDate: {
+							type: 'string',
+							format: 'date-time',
+							example: '2026-09-23T00:00:00.000Z',
+						},
+						fulfillmentType: { $ref: '#/components/schemas/FulfillmentType' },
+						status: { $ref: '#/components/schemas/OrderStatus' },
+						items: {
+							type: 'array',
+							items: { $ref: '#/components/schemas/OrderItem' },
+						},
+						preparingAt: { type: 'string', format: 'date-time', nullable: true },
+						readyAt: { type: 'string', format: 'date-time', nullable: true },
+						acceptedAt: { type: 'string', format: 'date-time', nullable: true },
+						pickedUpAt: { type: 'string', format: 'date-time', nullable: true },
+						deliveredAt: { type: 'string', format: 'date-time', nullable: true },
+						canceledAt: { type: 'string', format: 'date-time', nullable: true },
+						createdAt: { type: 'string', format: 'date-time' },
+						updatedAt: { type: 'string', format: 'date-time' },
+					},
+				},
+				BakeryOrdersFeed: {
+					type: 'array',
+					description:
+						'Feed do lojista (GET /api/orders/bakery): pedidos da padaria do chamador para o dia informado, ordenados por serviceDate.',
+					items: { $ref: '#/components/schemas/Order' },
+				},
 				CreateItem: {
 					type: 'object',
 					required: ['name', 'priceCents'],

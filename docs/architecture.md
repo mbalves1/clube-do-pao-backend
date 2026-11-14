@@ -63,11 +63,26 @@ Entidades principais (`prisma/schema.prisma`):
 - `Bakery` — padaria (role `company`)
 - `DeliveryPerson` — entregador (role `delivery`)
 - `Subscription` — **template** recorrente entre `User` e `Bakery`: dias da semana, frequência, janelas de atendimento/entrega, `fulfillmentType` padrão, `active`, e uma cesta via `SubscriptionItem[]`. As colunas legadas `serviceDate`/`status`/`deliveryPersonId` seguem no banco só para histórico/backfill — nenhum código novo escreve nelas (ver split abaixo).
-- `Order` — **instância** por `serviceDate`, gerada a partir de uma `Subscription` ativa (`POST /orders/generate`). Carrega `bakeryId` denormalizado, `fulfillmentType`, uma cesta *snapshot* via `OrderItem[]`, e o ciclo de vida completo `PENDING → PREPARING → READY → ACCEPTED → PICKED_UP → DELIVERED` (+ `CANCELED`). `PENDING→PREPARING→READY` e o `CANCEL` pré-reivindicação são ações do lojista (`PATCH /orders/:id/status`); `ACCEPTED→PICKED_UP→DELIVERED` são ações do entregador (`PATCH /orders/:id/delivery-status`); em pedidos `PICKUP`, `READY→PICKED_UP` é uma confirmação do próprio lojista, sem entregador. `READY` num pedido `DELIVERY` é o que libera o pedido para o pool de entregadores, via SSE `order-ready` enviado só aos clientes `delivery` (ver ADR-004 de bakery-order-fulfillment); `order-available` fica para a liberação (`release`).
+- `Order` — **instância** por `serviceDate` e **fonte de verdade do pedido pontual** (ADR-001 de bakery-order-fulfillment): todo o ciclo de vida do pedido — feed do lojista, pool de entregadores, claim/release, avanço de status — lê e escreve `Order`, nunca `Subscription`. É gerado a partir de uma `Subscription` ativa por `POST /orders/generate` (idempotente: a unique `(subscriptionId, serviceDate)` impede duplicar). Carrega `bakeryId` denormalizado (ADR-002 de bakery-order-fulfillment — o feed filtra por ele sem join em `Subscription`), `fulfillmentType`, `deliveryPersonId` (entregador que reivindicou), uma cesta *snapshot* via `OrderItem[]` e um timestamp por etapa: `preparingAt`, `readyAt`, `acceptedAt`, `pickedUpAt`, `deliveredAt`, `canceledAt`.
+
+  Máquina de estados `PENDING → PREPARING → READY → ACCEPTED → PICKED_UP → DELIVERED` (+ `CANCELED`), validada num único módulo puro com ator explícito — `src/core/usecases/orders/order-status-transitions.ts` (`assertOrderTransition`, ADR-003 de bakery-order-fulfillment). Uma transição legal só para o outro ator responde `403`; uma que não é legal para ninguém responde `409`.
+
+  | Transição | Ator | Endpoint |
+  |---|---|---|
+  | `PENDING → PREPARING` | lojista (`company` dono da padaria) | `PATCH /orders/:id/status` |
+  | `PREPARING → READY` | lojista | `PATCH /orders/:id/status` |
+  | `PENDING`/`PREPARING`/`READY` → `CANCELED` | lojista (`READY` só se ainda não reivindicado) | `PATCH /orders/:id/status` |
+  | `READY → PICKED_UP` (só `PICKUP`) | lojista — confirma a retirada pelo cliente | `PATCH /orders/:id/status` |
+  | `READY → ACCEPTED` (claim, só `DELIVERY`) | entregador | `POST /orders/:id/accept` |
+  | `ACCEPTED → READY` (release) | entregador dono do claim | `POST /orders/:id/release` |
+  | `ACCEPTED → PICKED_UP` | entregador dono do claim | `PATCH /orders/:id/delivery-status` |
+  | `PICKED_UP → DELIVERED` | entregador dono do claim | `PATCH /orders/:id/delivery-status` |
+
+  Pool de entregadores (`GET /orders/available`): `Order` com `status = READY`, `fulfillmentType = DELIVERY`, sem `deliveryPersonId` e `serviceDate` entre hoje e +2 dias — o `READY` do lojista é o gate de entrada no pool (ADR-004 de bakery-order-fulfillment). Feed do lojista (`GET /orders/bakery?status=A,B&date=YYYY-MM-DD`): `Order[]` com itens da padaria do chamador, para o dia informado (padrão: hoje, UTC). Eventos SSE segmentados por `sseService.emitTo`: `order-ready` (lojista marcou `READY` num pedido `DELIVERY`) e `order-available` (`release`) só para clientes `delivery`; `order-status-updated` para a padaria do pedido e o entregador dono do claim.
 - `SubscriptionItem` — linha da cesta do **template**: `itemId` + `quantity`, referência viva ao `Item` (segue as edições do catálogo).
 - `OrderItem` — linha da cesta **snapshot** de um `Order`: `nameSnapshot`/`priceCentsSnapshot` copiados do `Item` no momento da geração e nunca mais atualizados, mesmo que o `Item` mude depois (ver ADR-002).
 - `FavoriteBakery` — relação N:N entre `User` e `Bakery`
-- `Item` — item à venda (nome, descrição opcional, `priceCents` em centavos, `available`), pertence a uma `Bakery`. CRUD restrito ao `company` dono: as rotas `/items` resolvem a `bakeryId` do chamador via `BakeryPerson` (mesmo lookup do `GetMeUseCase`) e `update`/`delete` verificam que o item pertence a essa `bakeryId` antes de agir — não há endpoint público de listagem por padaria ainda.
+- `Item` — item à venda (nome, descrição opcional, `priceCents` em centavos, `available`), pertence a uma `Bakery`. CRUD restrito ao `company` dono: as rotas `/items` resolvem a `bakeryId` do chamador via `BakeryPerson` com `resolveOwnerBakeryId` (`src/core/usecases/shared/resolve-owner-bakery-id.ts`, o mesmo helper usado pelo feed e pelo avanço de status do lojista em `/orders`) e `update`/`delete` verificam que o item pertence a essa `bakeryId` antes de agir — não há endpoint público de listagem por padaria ainda.
 
 ### Split `Subscription` / `Order`
 

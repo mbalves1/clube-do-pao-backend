@@ -29,7 +29,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *             schema:
 	 *               type: array
 	 *               items:
-	 *                 type: object
+	 *                 $ref: '#/components/schemas/Order'
 	 *       500:
 	 *         description: Erro interno do servidor
 	 */
@@ -114,9 +114,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *         content:
 	 *           application/json:
 	 *             schema:
-	 *               type: array
-	 *               items:
-	 *                 type: object
+	 *               $ref: '#/components/schemas/BakeryOrdersFeed'
 	 *       400:
 	 *         description: Filtros inválidos
 	 *       403:
@@ -146,7 +144,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *             schema:
 	 *               type: array
 	 *               items:
-	 *                 type: object
+	 *                 $ref: '#/components/schemas/Order'
 	 *       500:
 	 *         description: Erro interno do servidor
 	 */
@@ -246,6 +244,10 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *     responses:
 	 *       200:
 	 *         description: Pedido atualizado com sucesso
+	 *         content:
+	 *           application/json:
+	 *             schema:
+	 *               $ref: '#/components/schemas/Order'
 	 *       400:
 	 *         description: Dados inválidos
 	 *       403:
@@ -294,6 +296,10 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *     responses:
 	 *       200:
 	 *         description: Pedido atualizado com sucesso
+	 *         content:
+	 *           application/json:
+	 *             schema:
+	 *               $ref: '#/components/schemas/Order'
 	 *       400:
 	 *         description: Dados inválidos
 	 *       403:
