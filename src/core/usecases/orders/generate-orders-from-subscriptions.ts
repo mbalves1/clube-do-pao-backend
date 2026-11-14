@@ -14,7 +14,7 @@ export class GenerateOrdersFromSubscriptionsUseCase {
 	private parseDate(date: string): Date {
 		const [day, month, year] = date.split('-').map(Number);
 
-		return new Date(year, month - 1, day);
+		return new Date(Date.UTC(year, month - 1, day));
 	}
 
 	private resolveDate(date?: string): Date {
@@ -50,14 +50,20 @@ export class GenerateOrdersFromSubscriptionsUseCase {
 				continue;
 			}
 
-			await this.ordersRepository.createFromSubscription({
+			const order = await this.ordersRepository.createFromSubscription({
 				subscriptionId: template.id,
 				bakeryId: template.bakeryId,
 				serviceDate: date,
 				fulfillmentType: template.fulfillmentType,
 				items: template.items,
 			});
-			created++;
+
+			// null = lost the race against @@unique([subscriptionId, serviceDate])
+			if (order) {
+				created++;
+			} else {
+				skipped++;
+			}
 		}
 
 		return { created, skipped };

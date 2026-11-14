@@ -48,7 +48,7 @@ export class PrismaSubscribeRepository implements SubscribeRepository {
 	async listActiveTemplatesForDate(
 		date: Date,
 	): Promise<SubscriptionTemplateForDate[]> {
-		const weekDayName = WEEK_DAY_NAMES[date.getDay()];
+		const weekDayName = WEEK_DAY_NAMES[date.getUTCDay()];
 
 		const subscriptions = await prisma.subscription.findMany({
 			where: {

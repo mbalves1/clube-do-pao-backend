@@ -33,7 +33,9 @@ export type BakeryOrderFilters = {
 };
 
 export interface OrdersRepository {
-	createFromSubscription(input: GenerateOrderInput): Promise<Order>;
+	// Returns null (not throwing) when an Order already exists for
+	// (subscriptionId, serviceDate) — lost race against the unique constraint.
+	createFromSubscription(input: GenerateOrderInput): Promise<Order | null>;
 	existsForSubscriptionAndDate(
 		subscriptionId: number,
 		serviceDate: Date,

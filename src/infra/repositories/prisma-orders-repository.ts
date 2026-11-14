@@ -5,32 +5,45 @@ import {
 	OrdersRepository,
 	OrderStatusPatch,
 } from '../../core/ports/orders-repository';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../database/prisma-client';
 import { toOrder } from '../mappers/prisma-orders-mapper';
 
 const ITEMS_INCLUDE = { items: true } as const;
 
 export class PrismaOrdersRepository implements OrdersRepository {
-	async createFromSubscription(input: GenerateOrderInput): Promise<Order> {
-		const created = await prisma.order.create({
-			data: {
-				subscription: { connect: { id: input.subscriptionId } },
-				bakery: { connect: { id: input.bakeryId } },
-				serviceDate: input.serviceDate,
-				fulfillmentType: input.fulfillmentType,
-				items: {
-					create: input.items.map((item) => ({
-						itemId: item.itemId,
-						nameSnapshot: item.nameSnapshot,
-						priceCentsSnapshot: item.priceCentsSnapshot,
-						quantity: item.quantity,
-					})),
+	async createFromSubscription(
+		input: GenerateOrderInput,
+	): Promise<Order | null> {
+		try {
+			const created = await prisma.order.create({
+				data: {
+					subscription: { connect: { id: input.subscriptionId } },
+					bakery: { connect: { id: input.bakeryId } },
+					serviceDate: input.serviceDate,
+					fulfillmentType: input.fulfillmentType,
+					items: {
+						create: input.items.map((item) => ({
+							itemId: item.itemId,
+							nameSnapshot: item.nameSnapshot,
+							priceCentsSnapshot: item.priceCentsSnapshot,
+							quantity: item.quantity,
+						})),
+					},
 				},
-			},
-			include: ITEMS_INCLUDE,
-		});
+				include: ITEMS_INCLUDE,
+			});
 
-		return toOrder(created);
+			return toOrder(created);
+		} catch (error) {
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError &&
+				error.code === 'P2002'
+			) {
+				return null;
+			}
+			throw error;
+		}
 	}
 
 	async existsForSubscriptionAndDate(
