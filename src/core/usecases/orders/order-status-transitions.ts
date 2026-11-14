@@ -16,7 +16,7 @@ type TransitionRule = {
  * Single source of truth for legal `Order` status moves — see ADR-003
  * (seller-order-fulfillment). Does NOT check ownership or the
  * `deliveryPersonId`-null condition for `READY→CANCELED` — those are
- * use-case concerns (`update-order-status-by-seller.ts`, `update-orders.ts`).
+ * use-case concerns (`update-order-status-by-seller.ts`, `advance-order-by-courier.ts`).
  */
 const TRANSITIONS: TransitionRule[] = [
 	// Seller — any fulfillment.

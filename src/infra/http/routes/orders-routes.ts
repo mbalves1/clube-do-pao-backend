@@ -304,7 +304,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 		'/orders/:orderId/:deliveryId',
 		authMiddleware,
 		validateSchema(updateOrderSchema),
-		(req, res) => ordersController.updateOrder(req, res),
+		(req, res) => ordersController.advanceByCourier(req, res),
 	);
 
 	return router;

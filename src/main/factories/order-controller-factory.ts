@@ -1,5 +1,5 @@
 import { ListOrdersUseCase } from '../../core/usecases/orders/list-orders';
-import { UpdateOrdersUseCase } from '../../core/usecases/orders/update-orders';
+import { AdvanceOrderByCourierUseCase } from '../../core/usecases/orders/advance-order-by-courier';
 import { ListAvailableOrdersUseCase } from '../../core/usecases/orders/list-available-orders';
 import { AcceptOrderUseCase } from '../../core/usecases/orders/accept-order';
 import { ReleaseOrderUseCase } from '../../core/usecases/orders/release-order';
@@ -21,7 +21,7 @@ export function makeOrdersController() {
 	const bakeryPersonRepository = new PrismaBakeryPersonRepository();
 
 	const listOrdersUseCase = new ListOrdersUseCase(orderRepository);
-	const updateOrdersUseCase = new UpdateOrdersUseCase(
+	const advanceOrderByCourierUseCase = new AdvanceOrderByCourierUseCase(
 		orderRepository,
 		deliveryUserRepository,
 		userRepository,
@@ -57,7 +57,7 @@ export function makeOrdersController() {
 
 	return new OrdersController(
 		listOrdersUseCase,
-		updateOrdersUseCase,
+		advanceOrderByCourierUseCase,
 		listAvailableOrdersUseCase,
 		acceptOrderUseCase,
 		releaseOrderUseCase,

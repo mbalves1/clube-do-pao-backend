@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { formatBadRequest } from '../http/validators/format-validation-error';
 import { listBakeryOrdersQuerySchema } from '../http/validators/order-validator';
 import { ListOrdersUseCase } from '../../core/usecases/orders/list-orders';
-import { UpdateOrdersUseCase } from '../../core/usecases/orders/update-orders';
+import { AdvanceOrderByCourierUseCase } from '../../core/usecases/orders/advance-order-by-courier';
 import { ListAvailableOrdersUseCase } from '../../core/usecases/orders/list-available-orders';
 import { AcceptOrderUseCase } from '../../core/usecases/orders/accept-order';
 import { ReleaseOrderUseCase } from '../../core/usecases/orders/release-order';
@@ -10,22 +10,12 @@ import { GenerateOrdersFromSubscriptionsUseCase } from '../../core/usecases/orde
 import { ListBakeryOrdersUseCase } from '../../core/usecases/orders/list-bakery-orders';
 import { UpdateOrderStatusBySellerUseCase } from '../../core/usecases/orders/update-order-status-by-seller';
 import { AppError } from '../../core/errors/AppError';
-import { OrderStatus } from '../../core/entities/orders';
 import { sseService } from '../sse/sse-service';
-
-type UpdateOrderParams = {
-	orderId: string;
-	deliveryId: string;
-};
-
-type UpdateOrderBody = {
-	status: OrderStatus;
-};
 
 export class OrdersController {
 	constructor(
 		private listOrdersUseCase: ListOrdersUseCase,
-		private updateOrdersUseCase: UpdateOrdersUseCase,
+		private advanceOrderByCourierUseCase: AdvanceOrderByCourierUseCase,
 		private listAvailableOrdersUseCase: ListAvailableOrdersUseCase,
 		private acceptOrderUseCase: AcceptOrderUseCase,
 		private releaseOrderUseCase: ReleaseOrderUseCase,
@@ -107,21 +97,28 @@ export class OrdersController {
 		}
 	}
 
-	async updateOrder(
-		req: Request,
-		res: Response,
-	): Promise<Response> {
+	async advanceByCourier(req: Request, res: Response): Promise<Response> {
 		try {
-			const { orderId, deliveryId } = req.params as UpdateOrderParams;
-			const { status } = req.body as UpdateOrderBody;
-			const orders = await this.updateOrdersUseCase.execute(
-				Number(orderId),
-				deliveryId,
-				status,
+			// The courier is always the caller; any `deliveryId` path segment
+			// (legacy route until task_17) is ignored.
+			const order = await this.advanceOrderByCourierUseCase.execute(
 				req.user.id,
+				Number(req.params.orderId),
+				req.body.status,
 			);
-			sseService.emit('order-status-updated', { orderId, deliveryId, status });
-			return res.status(200).json(orders);
+			sseService.emitTo(
+				(m) =>
+					m.bakeryId === order.bakeryId ||
+					m.deliveryPersonId === order.deliveryPersonId,
+				'order-status-updated',
+				{
+					orderId: order.id,
+					bakeryId: order.bakeryId,
+					deliveryPersonId: order.deliveryPersonId,
+					status: order.status,
+				},
+			);
+			return res.status(200).json(order);
 		} catch (error) {
 			if (error instanceof AppError) {
 				return res.status(error.statusCode).json({
