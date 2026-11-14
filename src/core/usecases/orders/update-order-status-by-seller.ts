@@ -31,7 +31,7 @@ export class UpdateOrderStatusBySellerUseCase {
 			throw new NotFoundError('Pedido não encontrado');
 		}
 		if (order.bakeryId !== bakeryId) {
-			throw new ForbiddenError('Você não tem permissão para esta ação');
+			throw new ForbiddenError('Você não tem permissão para este pedido');
 		}
 
 		if (

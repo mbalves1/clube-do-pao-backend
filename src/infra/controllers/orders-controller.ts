@@ -197,9 +197,11 @@ export class OrdersController {
 				orderId: order.id,
 				status: order.status,
 			});
+			// ADR-004: READY opens a DELIVERY order to the courier pool. Emitted
+			// here, not in the use case, because core can't import infra/.
 			if (order.status === 'READY' && order.fulfillmentType === 'DELIVERY') {
-				sseService.emit('order-available', {
-					id: order.id,
+				sseService.emitTo((m) => m.role === 'delivery', 'order-ready', {
+					orderId: order.id,
 					bakeryId: order.bakeryId,
 					serviceDate: order.serviceDate,
 				});
