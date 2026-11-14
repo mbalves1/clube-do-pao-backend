@@ -74,11 +74,10 @@ export class OrdersController {
 
 	async advanceByCourier(req: Request, res: Response): Promise<Response> {
 		try {
-			// The courier is always the caller; any `deliveryId` path segment
-			// (legacy route until task_17) is ignored.
+			// The courier is always the caller (token), never the URL.
 			const order = await this.advanceOrderByCourierUseCase.execute(
 				req.user.id,
-				Number(req.params.orderId),
+				Number(req.params.id),
 				req.body.status,
 			);
 			this.emitOrderStatusUpdated(order);

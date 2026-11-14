@@ -10,7 +10,7 @@ const orderStatusEnum = z.enum([
 	'CANCELED',
 ]);
 
-// Courier PATCH /orders/:orderId/:deliveryId — only the statuses a courier
+// Courier PATCH /orders/:id/delivery-status — only the statuses a courier
 // reaches through this route (claim/release have their own endpoints, see
 // ADR-004). The courier is identified by the token, never by the body.
 export const advanceOrderByCourierSchema = z.object({

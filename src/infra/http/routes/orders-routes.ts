@@ -19,6 +19,8 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *       - Orders
 	 *     summary: Listar pedidos
 	 *     description: Retorna a lista de pedidos cadastrados.
+	 *     security:
+	 *       - bearerAuth: []
 	 *     responses:
 	 *       200:
 	 *         description: Lista de pedidos retornada com sucesso
@@ -134,6 +136,8 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *       - Orders
 	 *     summary: Listar pedidos disponíveis
 	 *     description: Retorna os pedidos READY, de entrega (DELIVERY) e ainda não reivindicados, com data de atendimento entre hoje e os próximos 2 dias.
+	 *     security:
+	 *       - bearerAuth: []
 	 *     responses:
 	 *       200:
 	 *         description: Lista de pedidos disponíveis retornada com sucesso
@@ -158,6 +162,8 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *       - Orders
 	 *     summary: Aceitar um pedido disponível
 	 *     description: Reivindica um pedido ainda não atribuído para o entregador autenticado.
+	 *     security:
+	 *       - bearerAuth: []
 	 *     parameters:
 	 *       - in: path
 	 *         name: id
@@ -187,6 +193,8 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *       - Orders
 	 *     summary: Liberar um pedido reivindicado
 	 *     description: Libera um pedido reivindicado (status ACCEPTED) de volta para o pool de pedidos disponíveis.
+	 *     security:
+	 *       - bearerAuth: []
 	 *     parameters:
 	 *       - in: path
 	 *         name: id
@@ -258,27 +266,21 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 
 	/**
 	 * @swagger
-	 * /api/orders/{orderId}/{deliveryId}:
+	 * /api/orders/{id}/delivery-status:
 	 *   patch:
 	 *     tags:
 	 *       - Orders
 	 *     summary: Atualizar status de entrega do pedido (entregador)
-	 *     description: Avança um pedido de entrega já reivindicado pelo entregador autenticado (ACCEPTED→PICKED_UP→DELIVERED), operando sobre o Order via o módulo de transições (ADR-003). Reivindicar/liberar têm endpoints próprios (/accept, /release).
+	 *     description: Avança um pedido de entrega já reivindicado pelo entregador autenticado (ACCEPTED→PICKED_UP→DELIVERED), operando sobre o Order via o módulo de transições (ADR-003). O entregador é identificado pelo token, não pela URL. Reivindicar/liberar têm endpoints próprios (/accept, /release).
 	 *     security:
 	 *       - bearerAuth: []
 	 *     parameters:
 	 *       - in: path
-	 *         name: orderId
+	 *         name: id
 	 *         required: true
 	 *         schema:
 	 *           type: string
-	 *         example: "order_123"
-	 *       - in: path
-	 *         name: deliveryId
-	 *         required: true
-	 *         schema:
-	 *           type: string
-	 *         example: "delivery_456"
+	 *         example: "1"
 	 *     requestBody:
 	 *       required: true
 	 *       content:
@@ -304,7 +306,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *         description: Erro interno do servidor
 	 */
 	router.patch(
-		'/orders/:orderId/:deliveryId',
+		'/orders/:id/delivery-status',
 		authMiddleware,
 		validateSchema(advanceOrderByCourierSchema),
 		(req, res) => ordersController.advanceByCourier(req, res),
