@@ -27,7 +27,7 @@ export type GenerateOrderInput = {
 };
 
 export type BakeryOrderFilters = {
-	status?: OrderStatus;
+	status?: OrderStatus[];
 	serviceDateFrom?: Date;
 	serviceDateTo?: Date;
 };

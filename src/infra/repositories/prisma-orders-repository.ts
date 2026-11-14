@@ -73,7 +73,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
 		const found = await prisma.order.findMany({
 			where: {
 				bakeryId,
-				status: filters.status,
+				status: filters.status?.length ? { in: filters.status } : undefined,
 				serviceDate:
 					filters.serviceDateFrom || filters.serviceDateTo
 						? {
