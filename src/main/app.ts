@@ -8,6 +8,7 @@ import { makeSubscribeController } from './factories/subscribe-controller-factor
 import { makeUserController } from './factories/user-controller-factory';
 import { makeAuthController } from './factories/auth-controller-factory';
 import { makeItemController } from './factories/item-controller-factory';
+import { makeSSEController } from './factories/sse-controller-factory';
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use(
 		subscribeController: makeSubscribeController(),
 		authController: makeAuthController(),
 		itemController: makeItemController(),
+		sseController: makeSSEController(),
 	}),
 );
 

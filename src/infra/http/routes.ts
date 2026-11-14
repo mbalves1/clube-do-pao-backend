@@ -13,6 +13,7 @@ import { makeOrdersRoutes } from './routes/orders-routes';
 import { makeSSERoutes } from './routes/sse-routes';
 import { ItemController } from '../controllers/item-controller';
 import { makeItemRoutes } from './routes/item-routes';
+import { SSEController } from '../controllers/sse-controller';
 
 type MakeRoutesParams = {
 	userController: UserController;
@@ -21,6 +22,7 @@ type MakeRoutesParams = {
 	ordersController: OrdersController;
 	authController: AuthController;
 	itemController: ItemController;
+	sseController: SSEController;
 };
 
 export function makeRoutes({
@@ -30,6 +32,7 @@ export function makeRoutes({
 	ordersController,
 	authController,
 	itemController,
+	sseController,
 }: MakeRoutesParams) {
 	const router = Router();
 
@@ -38,7 +41,7 @@ export function makeRoutes({
 	router.use(makeSubscribeRoutes(subscribeController));
 	router.use(makeOrdersRoutes(ordersController));
 	router.use(makeItemRoutes(itemController));
-	router.use(makeSSERoutes());
+	router.use(makeSSERoutes(sseController));
 	router.use(makeAuthRoutes(authController));
 
 	return router;

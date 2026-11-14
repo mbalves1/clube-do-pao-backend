@@ -52,6 +52,7 @@ export const createXxxSchema = z.object({ ... });
 
 ## SSE
 
-- `sseService.addClient(id, res)` — registra a conexão
-- `sseService.emit(event, data)` — envia para todos os clientes conectados
+- `sseService.addClient(id, res, meta)` — registra a conexão com `ClientMeta` (`role`, `bakeryId`, `deliveryPersonId`), resolvido pelo `SSEController` a partir de `req.user`. Falha de lookup só omite o campo
+- `sseService.emitTo(filter, event, data)` — envia só para os clientes cujo `meta` passa no filtro (ex. `(m) => m.role === 'delivery'`)
+- `sseService.emit(event, data)` — broadcast para todos (legado; prefira `emitTo`)
 - Só funciona em ambientes que suportam conexões longas (não serverless padrão)
