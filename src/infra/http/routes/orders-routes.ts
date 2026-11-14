@@ -3,7 +3,7 @@ import { OrdersController } from '../../controllers/orders-controller';
 import { validateSchema } from '../../../middlewares/validate-schema';
 import {
 	generateOrdersSchema,
-	updateOrderSchema,
+	advanceOrderByCourierSchema,
 	updateOrderStatusBySellerSchema,
 } from '../validators/order-validator';
 import { authMiddleware } from '../../../middlewares/auth';
@@ -94,15 +94,18 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *       - in: query
 	 *         name: status
 	 *         required: false
+	 *         description: Um ou mais status separados por vírgula (PENDING, PREPARING, READY, ACCEPTED, PICKED_UP, DELIVERED, CANCELED)
 	 *         schema:
 	 *           type: string
-	 *           enum: [PENDING, PREPARING, READY, ACCEPTED, PICKED_UP, DELIVERED, CANCELED]
+	 *         example: "PENDING,PREPARING"
 	 *       - in: query
 	 *         name: date
 	 *         required: false
+	 *         description: Data de atendimento (UTC) no formato yyyy-mm-dd
 	 *         schema:
 	 *           type: string
-	 *         example: "23-09-2026"
+	 *           format: date
+	 *         example: "2026-09-23"
 	 *     responses:
 	 *       200:
 	 *         description: Lista de pedidos da padaria
@@ -285,7 +288,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	 *             properties:
 	 *               status:
 	 *                 type: string
-	 *                 enum: [PICKED_UP, DELIVERED, CANCELED]
+	 *                 enum: [PICKED_UP, DELIVERED]
 	 *     responses:
 	 *       200:
 	 *         description: Pedido atualizado com sucesso
@@ -303,7 +306,7 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 	router.patch(
 		'/orders/:orderId/:deliveryId',
 		authMiddleware,
-		validateSchema(updateOrderSchema),
+		validateSchema(advanceOrderByCourierSchema),
 		(req, res) => ordersController.advanceByCourier(req, res),
 	);
 

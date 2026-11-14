@@ -160,19 +160,10 @@ export class OrdersController {
 					.json(formatBadRequest(result.error, 'Filtros inválidos'));
 			}
 
-			// Adapter until task_15 reshapes the query schema (CSV status → [],
-			// date → Date): single status → list, dd-mm-yyyy → UTC Date.
-			const { status, date } = result.data;
-			let serviceDate: Date | undefined;
-			if (date) {
-				const [day, month, year] = date.split('-').map(Number);
-				serviceDate = new Date(Date.UTC(year, month - 1, day));
-			}
-
-			const orders = await this.listBakeryOrdersUseCase.execute(req.user.id, {
-				status: status ? [status] : undefined,
-				date: serviceDate,
-			});
+			const orders = await this.listBakeryOrdersUseCase.execute(
+				req.user.id,
+				result.data,
+			);
 			return res.status(200).json(orders);
 		} catch (error) {
 			if (error instanceof AppError) {
