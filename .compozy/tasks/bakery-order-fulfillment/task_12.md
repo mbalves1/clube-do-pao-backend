@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "AcceptOrderUseCase reescrito — claim no Order"
 type: backend
 complexity: medium
@@ -31,8 +31,8 @@ O entregador reivindica um pedido do pool. `claim` passa a operar sobre `Order` 
 </requirements>
 
 ## Subtasks
-- [ ] 12.1 Trocar dependências e a resolução de identidade do entregador.
-- [ ] 12.2 `assertTransition` + `claim` + tratamento de corrida.
+- [x] 12.1 Trocar dependências e a resolução de identidade do entregador.
+- [x] 12.2 `assertTransition` + `claim` + tratamento de corrida.
 
 ## Implementation Details
 Ver TechSpec "AcceptOrderUseCase" e ADR-004 de `delivery-order-assignment` (a guarda de concorrência é o `where` do `updateMany`, não a máquina de estados). A estrutura de resolução do entregador já existe no arquivo atual — só muda o repositório-alvo.
@@ -53,10 +53,10 @@ Ver TechSpec "AcceptOrderUseCase" e ADR-004 de `delivery-order-assignment` (a gu
 
 ## Tests
 - Verificação manual:
-  - [ ] `POST /orders/:id/accept` num pedido `READY` → 200, `Order` vira `ACCEPTED` com `deliveryPersonId` e `acceptedAt`.
-  - [ ] Dois entregadores aceitando o mesmo `Order READY` quase juntos → um 200, outro 409 "Pedido já foi reivindicado".
-  - [ ] `accept` num pedido `PREPARING` → `ConflictError` (409) pela máquina de estados.
-  - [ ] `accept` sem `DeliveryPerson` → 404.
+  - [x] `POST /orders/:id/accept` num pedido `READY` → 200, `Order` vira `ACCEPTED` com `deliveryPersonId` e `acceptedAt`.
+  - [x] Dois entregadores aceitando o mesmo `Order READY` quase juntos → um 200, outro 409 "Pedido já foi reivindicado".
+  - [x] `accept` num pedido `PREPARING` → `ConflictError` (409) pela máquina de estados.
+  - [x] `accept` sem `DeliveryPerson` → 404.
 - Cobertura alvo: corrida de claim exercitada.
 
 ## Success Criteria

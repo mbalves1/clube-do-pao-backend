@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "OrdersController — handlers novos + rework dos existentes"
 type: backend
 complexity: medium
@@ -40,10 +40,10 @@ Liga os use cases ao HTTP. Adiciona `listBakeryOrders`, `advanceByBakery` e `gen
 </requirements>
 
 ## Subtasks
-- [ ] 16.1 Atualizar o construtor e os campos de use case.
-- [ ] 16.2 Implementar `listBakeryOrders`, `advanceByBakery`, `advanceByCourier`, `generate`.
-- [ ] 16.3 Migrar os `emit` para `emitTo` com os filtros corretos.
-- [ ] 16.4 Uniformizar o tratamento de erro.
+- [x] 16.1 Atualizar o construtor e os campos de use case.
+- [x] 16.2 Implementar `listBakeryOrders`, `advanceByBakery`, `advanceByCourier`, `generate`.
+- [x] 16.3 Migrar os `emit` para `emitTo` com os filtros corretos.
+- [x] 16.4 Uniformizar o tratamento de erro.
 
 ## Implementation Details
 Ver TechSpec "controllers/orders-controller.ts". Para `emitTo` de `order-status-updated`, o use case (task_14) deve retornar `bakeryId` e `deliveryPersonId` do pedido para montar o filtro.
@@ -63,11 +63,11 @@ Ver TechSpec "controllers/orders-controller.ts". Para `emitTo` de `order-status-
 
 ## Tests
 - Verificação manual (com rotas da task_17 e factory da task_18):
-  - [ ] `GET /orders/bakery` como `company` → 200 só com pedidos da padaria; como usuário sem `BakeryPerson` → 403.
-  - [ ] `PATCH /orders/:id/status` `{status:'READY'}` → 200 e `order-ready` observado num SSE delivery.
-  - [ ] `PATCH /orders/:id/delivery-status` `{status:'PICKED_UP'}` pelo dono → 200; por outro → 403.
-  - [ ] `POST /orders/generate` → 200 `{created,skipped}`.
-  - [ ] Erros de use case retornam o `statusCode` certo (403/404/409), nunca 400 genérico ou 500.
+  - [x] `GET /orders/bakery` como `company` → 200 só com pedidos da padaria; como usuário sem `BakeryPerson` → 403.
+  - [x] `PATCH /orders/:id/status` `{status:'READY'}` → 200 e `order-ready` observado num SSE delivery.
+  - [x] `PATCH /orders/:id/delivery-status` `{status:'PICKED_UP'}` pelo dono → 200; por outro → 403.
+  - [x] `POST /orders/generate` → 200 `{created,skipped}`.
+  - [x] Erros de use case retornam o `statusCode` certo (403/404/409), nunca 400 genérico ou 500.
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

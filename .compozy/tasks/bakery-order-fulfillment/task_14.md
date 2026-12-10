@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "AdvanceOrderByCourierUseCase — substitui UpdateOrdersUseCase"
 type: backend
 complexity: medium
@@ -34,9 +34,9 @@ Substitui o `UpdateOrdersUseCase` atual (que aceita qualquer status, faz write d
 </requirements>
 
 ## Subtasks
-- [ ] 14.1 Implementar o novo use case.
-- [ ] 14.2 Remover `update-orders.ts` e limpar referências (controller, factory, port).
-- [ ] 14.3 `npm run build`.
+- [x] 14.1 Implementar o novo use case.
+- [x] 14.2 Remover `update-orders.ts` e limpar referências (controller, factory, port).
+- [x] 14.3 `npm run build`.
 
 ## Implementation Details
 Ver TechSpec "AdvanceOrderByCourierUseCase" e ADR-003. A dupla escrita atual (`ordersRepository.update` + `subscribeRepository.updateOrder`) some. `constructor(ordersRepository, deliveryUserRepository, userRepository)`.
@@ -57,10 +57,10 @@ Ver TechSpec "AdvanceOrderByCourierUseCase" e ADR-003. A dupla escrita atual (`o
 
 ## Tests
 - Verificação manual:
-  - [ ] Entregador dono: `ACCEPTED → PICKED_UP` grava `pickedUpAt`; `PICKED_UP → DELIVERED` grava `deliveredAt`; `order-status-updated` chega ao lojista da padaria e ao entregador.
-  - [ ] `ACCEPTED → DELIVERED` (pulo) → `ConflictError` (409).
-  - [ ] Entregador que não é dono → `ForbiddenError` (403).
-  - [ ] Após todo o fluxo, a `subscription` correspondente está intacta (status/deliveryPersonId inalterados).
+  - [x] Entregador dono: `ACCEPTED → PICKED_UP` grava `pickedUpAt`; `PICKED_UP → DELIVERED` grava `deliveredAt`; `order-status-updated` chega ao lojista da padaria e ao entregador.
+  - [x] `ACCEPTED → DELIVERED` (pulo) → `ConflictError` (409).
+  - [x] Entregador que não é dono → `ForbiddenError` (403).
+  - [x] Após todo o fluxo, a `subscription` correspondente está intacta (status/deliveryPersonId inalterados).
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

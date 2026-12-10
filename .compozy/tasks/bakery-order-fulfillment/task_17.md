@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "orders-routes.ts — rotas novas + swagger"
 type: backend
 complexity: medium
@@ -34,9 +34,9 @@ Registra as rotas do fluxo do lojista e ajusta as do entregador. Substitui `PATC
 </requirements>
 
 ## Subtasks
-- [ ] 17.1 Adicionar/rearranjar as rotas.
-- [ ] 17.2 Remover `/orders/:orderId/:deliveryId` e ajustar imports de schema.
-- [ ] 17.3 Escrever os blocos `@swagger`.
+- [x] 17.1 Adicionar/rearranjar as rotas.
+- [x] 17.2 Remover `/orders/:orderId/:deliveryId` e ajustar imports de schema.
+- [x] 17.3 Escrever os blocos `@swagger`.
 
 ## Implementation Details
 Ver TechSpec "http/routes/orders-routes.ts" (tabela de rotas). O arquivo atual já tem exemplos completos de `@swagger` para reaproveitar. Se `validateSchema` não cobrir `req.query`, `GET /orders/bakery` valida a query dentro do handler (task_16) e a rota não recebe `validateSchema`.
@@ -56,10 +56,10 @@ Ver TechSpec "http/routes/orders-routes.ts" (tabela de rotas). O arquivo atual j
 
 ## Tests
 - Verificação manual:
-  - [ ] `GET /docs` renderiza as rotas novas sob a tag `Orders`.
-  - [ ] `GET /orders/bakery` e `GET /orders/available` resolvem para os handlers certos (não caem em `/orders/:id`).
-  - [ ] `PATCH /orders/:orderId/:deliveryId` retorna 404 (rota removida).
-  - [ ] Toda rota exige `Authorization` (401 sem token).
+  - [x] `GET /docs` renderiza as rotas novas sob a tag `Orders`.
+  - [x] `GET /orders/bakery` e `GET /orders/available` resolvem para os handlers certos (não caem em `/orders/:id`).
+  - [x] `PATCH /orders/:orderId/:deliveryId` retorna 404 (rota removida).
+  - [x] Toda rota exige `Authorization` (401 sem token).
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "ListAvailableOrdersUseCase reescrito — pool lê Order READY"
 type: backend
 complexity: medium
@@ -28,9 +28,9 @@ O pool do entregador passa a listar `Order` com `status = READY` e sem entregado
 </requirements>
 
 ## Subtasks
-- [ ] 11.1 Trocar a dependência do use case para `OrdersRepository`.
-- [ ] 11.2 Ajustar `AvailableOrder` (mover o tipo para junto do port de orders ou reutilizar `Order`).
-- [ ] 11.3 `npm run build`.
+- [x] 11.1 Trocar a dependência do use case para `OrdersRepository`.
+- [x] 11.2 Ajustar `AvailableOrder` (mover o tipo para junto do port de orders ou reutilizar `Order`).
+- [x] 11.3 `npm run build`.
 
 ## Implementation Details
 Ver TechSpec "ListAvailableOrdersUseCase" e ADR-004. O tipo `AvailableOrder` hoje vive em `subscribe-repository.ts`; movê-lo para `orders-repository.ts` (ou substituir por `Order`) e remover do port de subscribe se não houver outro consumidor.
@@ -50,10 +50,10 @@ Ver TechSpec "ListAvailableOrdersUseCase" e ADR-004. O tipo `AvailableOrder` hoj
 
 ## Tests
 - Verificação manual:
-  - [ ] Pedido `PREPARING` → não aparece em `GET /orders/available`.
-  - [ ] Após lojista marcar `READY` → aparece.
-  - [ ] Após `accept` (vira `ACCEPTED`) → some do pool.
-  - [ ] Pedido `READY` com `serviceDate` fora da janela (+3 dias) → não aparece.
+  - [x] Pedido `PREPARING` → não aparece em `GET /orders/available`.
+  - [x] Após lojista marcar `READY` → aparece.
+  - [x] Após `accept` (vira `ACCEPTED`) → some do pool.
+  - [x] Pedido `READY` com `serviceDate` fora da janela (+3 dias) → não aparece.
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

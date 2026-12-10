@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "GenerateOrdersFromSubscriptionsUseCase"
 type: backend
 complexity: medium
@@ -31,9 +31,9 @@ Cria os `Order` `PENDING` que o lojista vai ver. Para uma data alvo, varre as as
 </requirements>
 
 ## Subtasks
-- [ ] 8.1 Adicionar consulta de assinaturas devidas ao `SubscribeRepository` + impl Prisma.
-- [ ] 8.2 Implementar o use case com o loop idempotente e o catch de unique.
-- [ ] 8.3 Retornar `{ created, skipped }`.
+- [x] 8.1 Adicionar consulta de assinaturas devidas ao `SubscribeRepository` + impl Prisma.
+- [x] 8.2 Implementar o use case com o loop idempotente e o catch de unique.
+- [x] 8.3 Retornar `{ created, skipped }`.
 
 ## Implementation Details
 Ver TechSpec "GenerateOrdersFromSubscriptionsUseCase" e ADR-004 (sem pedidos gerados, o pool fica vazio — este use case é pré-requisito do fluxo). O agendamento (cron/Vercel) que chama isso é operacional e está fora de escopo; a task entrega o use case + endpoint idempotente (endpoint na task_17).
@@ -53,11 +53,13 @@ Ver TechSpec "GenerateOrdersFromSubscriptionsUseCase" e ADR-004 (sem pedidos ger
 
 ## Tests
 - Verificação manual:
-  - [ ] Com 1 assinatura `daily` e nenhum `Order` no dia → `execute()` retorna `{ created: 1, skipped: 0 }` e cria `Order` `PENDING`.
-  - [ ] Segunda chamada no mesmo dia → `{ created: 0, skipped: 1 }`, sem novo `Order`.
-  - [ ] Assinatura `weekly` cujo `daysWeek` não inclui o dia → não gera.
-  - [ ] `Order.bakeryId` == `subscription.bakeryId`.
+  - [x] Com 1 assinatura `daily` e nenhum `Order` no dia → `execute()` retorna `{ created: 1, skipped: 0 }` e cria `Order` `PENDING`.
+  - [x] Segunda chamada no mesmo dia → `{ created: 0, skipped: 1 }`, sem novo `Order`.
+  - [x] Assinatura `weekly` cujo `daysWeek` não inclui o dia → não gera.
+  - [x] `Order.bakeryId` == `subscription.bakeryId`.
 - Sem framework de teste automatizado no projeto.
+- Evidência (2026-11-14): script contra `dist/` + repositórios Prisma reais no Postgres descartável `cdp-task06-pg`, com `TZ=America/Sao_Paulo`. Sáb 14/11: 1ª `execute` → `{created:1,skipped:0}` (só a `daily`, `PENDING`, `bakeryId` ok); 2ª → `{created:0,skipped:1}`; `weekly` `['monday']` não gera no sábado; seg 16/11 → `{created:2}`; 2 `execute` concorrentes ter 17/11 → `{1,0}`+`{0,1}`; `createFromSubscription` duplicado direto → `null` (P2002 capturado); 1 `Order` por `(sub,date)`; linhas de `subscription` idênticas antes/depois.
+- Nota: o use case já existia (seller-order-fulfillment) com nomes/assinatura atuais (`execute({ date?: 'dd-mm-yyyy' })`, `listActiveTemplatesForDate`, `existsForSubscriptionAndDate`/`createFromSubscription`) — mantidos pela decisão compartilhada de não renomear. Gaps corrigidos: tolerância a P2002 (port retorna `Order | null`) e datas/dia da semana em UTC.
 
 ## Success Criteria
 - Geração idempotente por `(subscriptionId, serviceDate)`; nenhum write em `subscription`.

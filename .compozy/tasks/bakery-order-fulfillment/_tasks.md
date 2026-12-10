@@ -13,20 +13,20 @@ Backbone: `Order` como fonte de verdade (ADR-001).
 | 03 | `order-status-machine.ts` — função pura de transições (ator explícito) | completed | medium | task_02 |
 | 04 | Mover `resolveOwnerBakeryId` para `usecases/shared/` e repontar Item | completed | low | — |
 | 05 | `OrdersRepository` port estendido (feed, pool, claim/release, updateStatus) | completed | low | task_02 |
-| 06 | `PrismaOrdersRepository` — implementar o port novo (updateMany guardado) | pending | medium | task_01, task_05 |
-| 07 | SSE segmentado — `addClient` com metadados + `emitTo` | pending | medium | — |
-| 08 | `GenerateOrdersFromSubscriptionsUseCase` — cria `Order` PENDING idempotente | pending | medium | task_05, task_06 |
-| 09 | `ListBakeryOrdersUseCase` — feed de pedidos da padaria do lojista | pending | medium | task_04, task_06 |
-| 10 | `AdvanceOrderByBakeryUseCase` — PENDING→PREPARING→READY / CANCELED + SSE | pending | medium | task_03, task_04, task_06, task_07 |
-| 11 | `ListAvailableOrdersUseCase` reescrito — pool lê `Order` READY | pending | medium | task_06 |
-| 12 | `AcceptOrderUseCase` reescrito — `claim` no `Order` | pending | medium | task_03, task_06 |
-| 13 | `ReleaseOrderUseCase` reescrito — `release` no `Order` | pending | medium | task_03, task_06, task_07 |
-| 14 | `AdvanceOrderByCourierUseCase` — substitui `UpdateOrdersUseCase` (ACCEPTED→PICKED_UP→DELIVERED) | pending | medium | task_03, task_06, task_07 |
-| 15 | `order-validator.ts` — schemas lojista / entregador / query do feed | pending | low | task_02 |
-| 16 | `OrdersController` — handlers `listBakeryOrders`/`advanceByBakery` + rework dos existentes | pending | medium | task_08, task_09, task_10, task_11, task_12, task_13, task_14, task_15 |
-| 17 | `orders-routes.ts` — rotas novas + swagger; substitui `/orders/:orderId/:deliveryId` | pending | medium | task_16 |
-| 18 | `order-controller-factory.ts` + registro em `routes.ts` / `app.ts` | pending | low | task_16, task_17 |
-| 19 | `docs/architecture.md` + swagger components + verificação ponta a ponta | pending | medium | task_17, task_18 |
+| 06 | `PrismaOrdersRepository` — implementar o port novo (updateMany guardado) | completed | medium | task_01, task_05 |
+| 07 | SSE segmentado — `addClient` com metadados + `emitTo` | completed | medium | — |
+| 08 | `GenerateOrdersFromSubscriptionsUseCase` — cria `Order` PENDING idempotente | completed | medium | task_05, task_06 |
+| 09 | `ListBakeryOrdersUseCase` — feed de pedidos da padaria do lojista | completed | medium | task_04, task_06 |
+| 10 | `AdvanceOrderByBakeryUseCase` — PENDING→PREPARING→READY / CANCELED + SSE | completed | medium | task_03, task_04, task_06, task_07 |
+| 11 | `ListAvailableOrdersUseCase` reescrito — pool lê `Order` READY | completed | medium | task_06 |
+| 12 | `AcceptOrderUseCase` reescrito — `claim` no `Order` | completed | medium | task_03, task_06 |
+| 13 | `ReleaseOrderUseCase` reescrito — `release` no `Order` | completed | medium | task_03, task_06, task_07 |
+| 14 | `AdvanceOrderByCourierUseCase` — substitui `UpdateOrdersUseCase` (ACCEPTED→PICKED_UP→DELIVERED) | completed | medium | task_03, task_06, task_07 |
+| 15 | `order-validator.ts` — schemas lojista / entregador / query do feed | completed | low | task_02 |
+| 16 | `OrdersController` — handlers `listBakeryOrders`/`advanceByBakery` + rework dos existentes | completed | medium | task_08, task_09, task_10, task_11, task_12, task_13, task_14, task_15 |
+| 17 | `orders-routes.ts` — rotas novas + swagger; substitui `/orders/:orderId/:deliveryId` | completed | medium | task_16 |
+| 18 | `order-controller-factory.ts` + registro em `routes.ts` / `app.ts` | completed | low | task_16, task_17 |
+| 19 | `docs/architecture.md` + swagger components + verificação ponta a ponta | completed | medium | task_17, task_18 |
 
 ## Notas de sequenciamento
 

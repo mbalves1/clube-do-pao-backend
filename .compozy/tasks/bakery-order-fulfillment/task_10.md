@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "AdvanceOrderByBakeryUseCase — PENDING→PREPARING→READY / CANCELED"
 type: backend
 complexity: medium
@@ -34,9 +34,9 @@ Use case central do lojista: aceitar o pedido (`PENDING → PREPARING`), marcar 
 </requirements>
 
 ## Subtasks
-- [ ] 10.1 Implementar resolução de padaria + carga do pedido + checagem de posse.
-- [ ] 10.2 `assertTransition` + `updateStatus` com o timestamp correto.
-- [ ] 10.3 Emissão SSE condicional a `READY`.
+- [x] 10.1 Implementar resolução de padaria + carga do pedido + checagem de posse.
+- [x] 10.2 `assertTransition` + `updateStatus` com o timestamp correto.
+- [x] 10.3 Emissão SSE condicional a `READY`.
 
 ## Implementation Details
 Ver TechSpec "AdvanceOrderByBakeryUseCase" e ADR-004 (só a ação `READY` abre o pedido para o pool). `constructor(ordersRepository, userRepository, bakeryPersonRepository)` — `sseService` é importado direto como singleton, como já é feito em `orders-controller.ts`; se preferir manter o use case puro, emitir no controller (task_16) e deixar só a decisão de status aqui. Decidir e registrar a escolha no PR.
@@ -58,11 +58,16 @@ Ver TechSpec "AdvanceOrderByBakeryUseCase" e ADR-004 (só a ação `READY` abre 
 
 ## Tests
 - Verificação manual:
-  - [ ] `PENDING → PREPARING` grava `preparingAt`; `PREPARING → READY` grava `readyAt` e dispara `order-ready` (visível num `curl -N` autenticado como delivery).
-  - [ ] `PENDING → READY` (pulo) → `ConflictError` (409).
-  - [ ] Pedido de outra padaria → `ForbiddenError` (403); `order-ready` NÃO é emitido.
-  - [ ] `ACCEPTED → CANCELED` → `ConflictError`.
+  - [x] `PENDING → PREPARING` grava `preparingAt`; `PREPARING → READY` grava `readyAt` e dispara `order-ready` (visível num `curl -N` autenticado como delivery).
+  - [x] `PENDING → READY` (pulo) → `ConflictError` (409).
+  - [x] Pedido de outra padaria → `ForbiddenError` (403); `order-ready` NÃO é emitido.
+  - [x] `ACCEPTED → CANCELED` → `ConflictError`.
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria
 - Transições do lojista validadas e persistidas com timestamp; `order-ready` só em `READY`; cross-bakery bloqueado.
+
+## Resolution
+- Use case already existed as `UpdateOrderStatusBySellerUseCase` (`src/core/usecases/orders/update-order-status-by-seller.ts`). Kept that name instead of creating `advance-order-by-bakery.ts`, following the shared naming decision. Its 403 message now matches the spec.
+- SSE decision: emit in the controller (`OrdersController.updateStatusBySeller`), because core can't import infra. On READY + DELIVERY it sends `emitTo((m) => m.role === 'delivery', 'order-ready', { orderId, bakeryId, serviceDate })`. This replaces the old `order-available` broadcast. PICKUP orders don't emit, since they never enter the pool.
+- Verification: controller + real Prisma repos on throwaway Postgres with fake SSE clients. PENDING→PREPARING 200 + preparingAt; PREPARING→READY 200 + readyAt + `order-ready` only to the delivery client; PENDING→READY 409; other bakery 403 with no event; ACCEPTED→CANCELED 409. Checked over a fake SSE client, not a live `curl -N`, which would need a Supabase JWT.

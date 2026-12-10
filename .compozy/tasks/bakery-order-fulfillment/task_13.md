@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "ReleaseOrderUseCase reescrito — release no Order"
 type: backend
 complexity: medium
@@ -33,9 +33,9 @@ O entregador devolve ao pool um pedido que reivindicou mas não vai retirar (só
 </requirements>
 
 ## Subtasks
-- [ ] 13.1 Trocar dependências e resolução do entregador.
-- [ ] 13.2 Posse + `assertTransition` + `release`.
-- [ ] 13.3 Ajustar o payload de retorno para o SSE.
+- [x] 13.1 Trocar dependências e resolução do entregador.
+- [x] 13.2 Posse + `assertTransition` + `release`.
+- [x] 13.3 Ajustar o payload de retorno para o SSE.
 
 ## Implementation Details
 Ver TechSpec "ReleaseOrderUseCase". A versão atual já retorna `ReleasedOrder { id, bakeryId, serviceDate }` e o controller já faz `sseService.emit('order-available', released)` — trocar `emit` por `emitTo` filtrando `role === 'delivery'` (task_07). Estrutura de posse/transição já existe no arquivo; muda o alvo para `Order`.
@@ -55,9 +55,9 @@ Ver TechSpec "ReleaseOrderUseCase". A versão atual já retorna `ReleasedOrder {
 
 ## Tests
 - Verificação manual:
-  - [ ] Entregador dono libera pedido `ACCEPTED` → 200, `Order` volta a `READY` sem `deliveryPersonId`, reaparece em `GET /orders/available`, `order-available` chega nos clientes delivery.
-  - [ ] Outro entregador tenta liberar → 403.
-  - [ ] Liberar pedido já `PICKED_UP` → `ConflictError` (409).
+  - [x] Entregador dono libera pedido `ACCEPTED` → 200, `Order` volta a `READY` sem `deliveryPersonId`, reaparece em `GET /orders/available`, `order-available` chega nos clientes delivery.
+  - [x] Outro entregador tenta liberar → 403.
+  - [x] Liberar pedido já `PICKED_UP` → `ConflictError` (409).
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

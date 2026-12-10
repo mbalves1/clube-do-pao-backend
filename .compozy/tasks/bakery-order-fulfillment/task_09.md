@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "ListBakeryOrdersUseCase — feed de pedidos da padaria"
 type: backend
 complexity: medium
@@ -31,8 +31,8 @@ Use case que o lojista chama para ver os pedidos da sua própria padaria, com fi
 </requirements>
 
 ## Subtasks
-- [ ] 9.1 Implementar o use case chamando `resolveOwnerBakeryId` + `findByBakeryId`.
-- [ ] 9.2 Normalização de `date` → janela do dia.
+- [x] 9.1 Implementar o use case chamando `resolveOwnerBakeryId` + `findByBakeryId`.
+- [x] 9.2 Normalização de `date` → janela do dia.
 
 ## Implementation Details
 Ver TechSpec "ListBakeryOrdersUseCase". Mesmo padrão dos use cases de Item (`list-items.ts`), trocando o repositório. `constructor(ordersRepository, userRepository, bakeryPersonRepository)`.
@@ -52,10 +52,10 @@ Ver TechSpec "ListBakeryOrdersUseCase". Mesmo padrão dos use cases de Item (`li
 
 ## Tests
 - Verificação manual (após HTTP ligado):
-  - [ ] Lojista da padaria A recebe só `Order` com `bakeryId === A`.
-  - [ ] `filter.status = ['PENDING','PREPARING']` retorna só esses; sem filtro retorna todos do dia.
-  - [ ] `filter.date` de ontem retorna pedidos de ontem; sem `date` retorna os de hoje.
-  - [ ] Usuário sem `BakeryPerson` → `ForbiddenError` (403).
+  - [x] Lojista da padaria A recebe só `Order` com `bakeryId === A`.
+  - [x] `filter.status = ['PENDING','PREPARING']` retorna só esses; sem filtro retorna todos do dia.
+  - [x] `filter.date` de ontem retorna pedidos de ontem; sem `date` retorna os de hoje.
+  - [x] Usuário sem `BakeryPerson` → `ForbiddenError` (403).
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "order-controller-factory.ts + registro em routes.ts / app.ts"
 type: backend
 complexity: low
@@ -32,9 +32,9 @@ Instancia os repositórios e use cases novos e injeta no `OrdersController`. É 
 </requirements>
 
 ## Subtasks
-- [ ] 18.1 Reescrever a factory com o novo grafo de dependências.
-- [ ] 18.2 Verificar `routes.ts` / `app.ts`.
-- [ ] 18.3 `npm run build`.
+- [x] 18.1 Reescrever a factory com o novo grafo de dependências.
+- [x] 18.2 Verificar `routes.ts` / `app.ts`.
+- [x] 18.3 `npm run build`.
 
 ## Implementation Details
 Ver TechSpec "main/factories/order-controller-factory.ts". A factory atual (`src/main/factories/order-controller-factory.ts`) é o ponto de partida — trocar `subscribeRepository` por `ordersRepository` na maioria dos use cases.
@@ -53,9 +53,9 @@ Ver TechSpec "main/factories/order-controller-factory.ts". A factory atual (`src
 
 ## Tests
 - Verificação manual:
-  - [ ] `npm run dev` sobe sem erro de injeção.
-  - [ ] Smoke de cada rota nova (`/orders/bakery`, `/orders/:id/status`, `/orders/generate`, `/orders/:id/delivery-status`) retornando status coerente (não 500 por dependência faltando).
-  - [ ] `npm run build` limpo.
+  - [x] `npm run dev` sobe sem erro de injeção.
+  - [x] Smoke de cada rota nova (`/orders/bakery`, `/orders/:id/status`, `/orders/generate`, `/orders/:id/delivery-status`) retornando status coerente (não 500 por dependência faltando).
+  - [x] `npm run build` limpo.
 - Sem framework de teste automatizado no projeto.
 
 ## Success Criteria

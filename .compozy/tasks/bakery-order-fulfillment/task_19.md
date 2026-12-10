@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: "docs/architecture.md + swagger components + verificação ponta a ponta"
 type: docs
 complexity: medium
@@ -33,9 +33,9 @@ Fecha a feature: atualiza a doc de arquitetura (hoje descreve o pool lendo `subs
 </requirements>
 
 ## Subtasks
-- [ ] 19.1 Editar `docs/architecture.md`.
-- [ ] 19.2 Adicionar `components.schemas` de `Order`/`OrderStatus`.
-- [ ] 19.3 Rodar o roteiro de verificação ponta a ponta e anexar o resultado ao PR.
+- [x] 19.1 Editar `docs/architecture.md`.
+- [x] 19.2 Adicionar `components.schemas` de `Order`/`OrderStatus`.
+- [x] 19.3 Rodar o roteiro de verificação ponta a ponta e anexar o resultado ao PR.
 
 ## Implementation Details
 Ver PRD "Status model" e TechSpec "Testing Approach". O roteiro cobre os dois papéis e a integridade da `subscription`.
@@ -53,16 +53,16 @@ Ver PRD "Status model" e TechSpec "Testing Approach". O roteiro cobre os dois pa
 
 ## Tests
 - Verificação manual ponta a ponta (dois usuários: `company` da padaria A, `delivery`):
-  - [ ] `POST /orders/generate` → cria `Order` `PENDING` para a assinatura devida; segunda chamada não duplica.
-  - [ ] `GET /orders/bakery` (company A) → mostra o pedido `PENDING`; company B não o vê.
-  - [ ] `PATCH /orders/:id/status {PREPARING}` → `preparingAt` setado; `{READY}` → `readyAt` setado + `order-ready` chega no SSE do delivery.
-  - [ ] `GET /orders/available` (delivery) → só aparece depois de `READY`.
-  - [ ] `POST /orders/:id/accept` → `ACCEPTED`, some do pool; segundo entregador → 409.
-  - [ ] `POST /orders/:id/release` → volta a `READY`, reaparece no pool.
-  - [ ] `PATCH /orders/:id/delivery-status {PICKED_UP}` pelo dono → `pickedUpAt`; `{DELIVERED}` → `deliveredAt`; `order-status-updated` chega ao lojista e ao entregador.
-  - [ ] Transições inválidas → 409; cross-bakery / não-dono → 403.
-  - [ ] A `subscription` da ponta a ponta permanece com `status`/`deliveryPersonId` inalterados.
-  - [ ] `npm run build` limpo; `GET /docs` mostra `Order`/`OrderStatus`.
+  - [x] `POST /orders/generate` → cria `Order` `PENDING` para a assinatura devida; segunda chamada não duplica.
+  - [x] `GET /orders/bakery` (company A) → mostra o pedido `PENDING`; company B não o vê.
+  - [x] `PATCH /orders/:id/status {PREPARING}` → `preparingAt` setado; `{READY}` → `readyAt` setado + `order-ready` chega no SSE do delivery.
+  - [x] `GET /orders/available` (delivery) → só aparece depois de `READY`.
+  - [x] `POST /orders/:id/accept` → `ACCEPTED`, some do pool; segundo entregador → 409.
+  - [x] `POST /orders/:id/release` → volta a `READY`, reaparece no pool.
+  - [x] `PATCH /orders/:id/delivery-status {PICKED_UP}` pelo dono → `pickedUpAt`; `{DELIVERED}` → `deliveredAt`; `order-status-updated` chega ao lojista e ao entregador.
+  - [x] Transições inválidas → 409; cross-bakery / não-dono → 403.
+  - [x] A `subscription` da ponta a ponta permanece com `status`/`deliveryPersonId` inalterados.
+  - [x] `npm run build` limpo; `GET /docs` mostra `Order`/`OrderStatus`.
 
 ## Success Criteria
 - Doc reflete o novo modelo; Swagger tem `Order`; o fluxo completo passa na verificação manual sem tocar em `subscription`.
