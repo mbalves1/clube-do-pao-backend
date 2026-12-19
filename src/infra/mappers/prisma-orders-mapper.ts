@@ -1,15 +1,20 @@
 import { Order as PrismaOrder, OrderItem as PrismaOrderItem } from '@prisma/client';
 import { Order } from '../../core/entities/orders';
 
-type PrismaOrderWithItems = PrismaOrder & { items: PrismaOrderItem[] };
+type PrismaOrderWithRelations = PrismaOrder & {
+	items: PrismaOrderItem[];
+	subscription: { deliveryStartAt: string; deliveryEndAt: string };
+};
 
-export function toOrder(prismaOrder: PrismaOrderWithItems): Order {
+export function toOrder(prismaOrder: PrismaOrderWithRelations): Order {
 	return {
 		id: prismaOrder.id,
 		subscriptionId: prismaOrder.subscriptionId,
 		bakeryId: prismaOrder.bakeryId,
 		deliveryPersonId: prismaOrder.deliveryPersonId ?? null,
 		serviceDate: prismaOrder.serviceDate,
+		deliveryStartAt: prismaOrder.subscription.deliveryStartAt,
+		deliveryEndAt: prismaOrder.subscription.deliveryEndAt,
 		fulfillmentType: prismaOrder.fulfillmentType,
 		status: prismaOrder.status,
 		items: prismaOrder.items.map((item) => ({
