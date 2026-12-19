@@ -42,7 +42,6 @@ export interface OrdersRepository {
 	): Promise<boolean>;
 	findByIdWithItems(id: number): Promise<Order | null>;
 	listByBakery(bakeryId: string, filters: BakeryOrderFilters): Promise<Order[]>;
-	findByDateRange(from: Date, to: Date): Promise<Order[]>; // GET /orders (admin)
 	findAvailableForDelivery(from: Date, to: Date): Promise<Order[]>; // status READY, DELIVERY, unclaimed
 	updateStatus(
 		id: number,

@@ -89,15 +89,6 @@ export class PrismaOrdersRepository implements OrdersRepository {
 		return found.map(toOrder);
 	}
 
-	async findByDateRange(from: Date, to: Date): Promise<Order[]> {
-		const found = await prisma.order.findMany({
-			where: { serviceDate: { gte: from, lte: to } },
-			include: ITEMS_INCLUDE,
-		});
-
-		return found.map(toOrder);
-	}
-
 	async findAvailableForDelivery(from: Date, to: Date): Promise<Order[]> {
 		const found = await prisma.order.findMany({
 			where: {

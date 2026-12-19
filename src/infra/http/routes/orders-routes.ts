@@ -13,32 +13,6 @@ export function makeOrdersRoutes(ordersController: OrdersController) {
 
 	/**
 	 * @swagger
-	 * /api/orders:
-	 *   get:
-	 *     tags:
-	 *       - Orders
-	 *     summary: Listar pedidos
-	 *     description: Retorna a lista de pedidos cadastrados.
-	 *     security:
-	 *       - bearerAuth: []
-	 *     responses:
-	 *       200:
-	 *         description: Lista de pedidos retornada com sucesso
-	 *         content:
-	 *           application/json:
-	 *             schema:
-	 *               type: array
-	 *               items:
-	 *                 $ref: '#/components/schemas/Order'
-	 *       500:
-	 *         description: Erro interno do servidor
-	 */
-	router
-		.route('/orders')
-		.get(authMiddleware, (req, res) => ordersController.list(req, res));
-
-	/**
-	 * @swagger
 	 * /api/orders/generate:
 	 *   post:
 	 *     tags:
