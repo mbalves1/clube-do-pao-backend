@@ -17,6 +17,9 @@ export type Order = {
 	bakeryId: string;
 	deliveryPersonId?: string | null;
 	serviceDate: Date;
+	// Read live from the Subscription template, not a snapshot.
+	deliveryStartAt: string;
+	deliveryEndAt: string;
 	fulfillmentType: FulfillmentType;
 	status: OrderStatus;
 	items: OrderItem[];

@@ -236,6 +236,16 @@ export const swaggerSpec = swaggerJsdoc({
 							format: 'date-time',
 							example: '2026-09-23T00:00:00.000Z',
 						},
+						deliveryStartAt: {
+							type: 'string',
+							example: '07:00',
+							description: 'Início da janela de entrega (valor atual da assinatura)',
+						},
+						deliveryEndAt: {
+							type: 'string',
+							example: '08:00',
+							description: 'Fim da janela de entrega (valor atual da assinatura)',
+						},
 						fulfillmentType: { $ref: '#/components/schemas/FulfillmentType' },
 						status: { $ref: '#/components/schemas/OrderStatus' },
 						items: {

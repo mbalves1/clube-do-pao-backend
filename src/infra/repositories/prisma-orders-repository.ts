@@ -9,7 +9,10 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../database/prisma-client';
 import { toOrder } from '../mappers/prisma-orders-mapper';
 
-const ITEMS_INCLUDE = { items: true } as const;
+const ORDER_INCLUDE = {
+	items: true,
+	subscription: { select: { deliveryStartAt: true, deliveryEndAt: true } },
+} as const;
 
 export class PrismaOrdersRepository implements OrdersRepository {
 	async createFromSubscription(
@@ -31,7 +34,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
 						})),
 					},
 				},
-				include: ITEMS_INCLUDE,
+				include: ORDER_INCLUDE,
 			});
 
 			return toOrder(created);
@@ -60,7 +63,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
 	async findByIdWithItems(id: number): Promise<Order | null> {
 		const found = await prisma.order.findUnique({
 			where: { id },
-			include: ITEMS_INCLUDE,
+			include: ORDER_INCLUDE,
 		});
 
 		return found ? toOrder(found) : null;
@@ -82,17 +85,8 @@ export class PrismaOrdersRepository implements OrdersRepository {
 							}
 						: undefined,
 			},
-			include: ITEMS_INCLUDE,
+			include: ORDER_INCLUDE,
 			orderBy: [{ serviceDate: 'asc' }, { createdAt: 'asc' }],
-		});
-
-		return found.map(toOrder);
-	}
-
-	async findByDateRange(from: Date, to: Date): Promise<Order[]> {
-		const found = await prisma.order.findMany({
-			where: { serviceDate: { gte: from, lte: to } },
-			include: ITEMS_INCLUDE,
 		});
 
 		return found.map(toOrder);
@@ -106,7 +100,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
 				deliveryPersonId: null,
 				serviceDate: { gte: from, lte: to },
 			},
-			include: ITEMS_INCLUDE,
+			include: ORDER_INCLUDE,
 		});
 
 		return found.map(toOrder);
@@ -120,7 +114,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
 		const updated = await prisma.order.update({
 			where: { id },
 			data: { status, ...patch },
-			include: ITEMS_INCLUDE,
+			include: ORDER_INCLUDE,
 		});
 
 		return toOrder(updated);

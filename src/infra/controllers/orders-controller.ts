@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { formatBadRequest } from '../http/validators/format-validation-error';
 import { listBakeryOrdersQuerySchema } from '../http/validators/order-validator';
-import { ListOrdersUseCase } from '../../core/usecases/orders/list-orders';
 import { AdvanceOrderByCourierUseCase } from '../../core/usecases/orders/advance-order-by-courier';
 import { ListAvailableOrdersUseCase } from '../../core/usecases/orders/list-available-orders';
 import { AcceptOrderUseCase } from '../../core/usecases/orders/accept-order';
@@ -15,7 +14,6 @@ import { sseService } from '../sse/sse-service';
 
 export class OrdersController {
 	constructor(
-		private listOrdersUseCase: ListOrdersUseCase,
 		private advanceOrderByCourierUseCase: AdvanceOrderByCourierUseCase,
 		private listAvailableOrdersUseCase: ListAvailableOrdersUseCase,
 		private acceptOrderUseCase: AcceptOrderUseCase,
@@ -24,15 +22,6 @@ export class OrdersController {
 		private listBakeryOrdersUseCase: ListBakeryOrdersUseCase,
 		private updateOrderStatusBySellerUseCase: UpdateOrderStatusBySellerUseCase,
 	) {}
-
-	async list(req: Request, res: Response): Promise<Response> {
-		try {
-			const orders = await this.listOrdersUseCase.execute();
-			return res.status(200).json(orders);
-		} catch (error) {
-			return this.handleError(error, res);
-		}
-	}
 
 	async listAvailable(req: Request, res: Response): Promise<Response> {
 		try {
